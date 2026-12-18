@@ -128,7 +128,7 @@ class GestionDepartamentos:
     # Definicion de metodos para desbloquear botones de actualizacion.
     def desbloquear_actualizacion(self):
         self.boton_actualizar.disabled = False
-        self.boton_actualizar.bgcolor = tema.MUTED
+        self.boton_actualizar.bgcolor = tema.PRIMARY
         self.boton_actualizar.color = tema.SURFACE
 
     # Definicion de metodos para verificar si el campo de nombre del departamento tiene un valor.
