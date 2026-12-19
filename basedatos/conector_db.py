@@ -29,9 +29,6 @@ class Conector:
             # Creacion del cursor
             self.cursor = self.conn.cursor()
 
-            # Imprimir el estado de la conexion exitosa
-            print("Conexion exitosa")
-
         except pymysql.Error as err:
             print(err)
             self.conn = None
@@ -47,7 +44,6 @@ class Conector:
         self.conn = None
         self.cursor = None
 
-        print("Conexion cerrada exitosamente")
 
     # Metodo para ejecutar la seleccion completa de una tabla
     def ejecutar_sql_seleccion_total(self, seleccion_sql):
@@ -82,7 +78,6 @@ class Conector:
             # Verificacion de la instruccion para ejecutar commit
             if instruccion.strip().upper().startswith(('INSERT', 'UPDATE', 'DELETE')):
                 self.conn.commit()
-                print("Operacion realizada exitosamente")
 
             # Verificacion de la instruccion para devolver los datos consultados
             if instruccion.strip().upper().startswith('SELECT'):
