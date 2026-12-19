@@ -1,14 +1,14 @@
-import mariadb
+import pymysql 
 
 """Creacion de la clase conector para manejar la base de datos"""
 
 # Clase Conector para manejar la base de datos
 class Conector:
     def __init__(self):
-        self.host = "127.0.0.1"
+        self.host = "localhost"
         self.port = 3306
         self.user = "root"
-        self.password = "1234"
+        self.password = ""
         self.database = "db_sistema_reportes_mantenimientos"
 
         self.conn = None
@@ -18,7 +18,7 @@ class Conector:
     def establecer_conexion(self):
         try:
             # Creacion del conector
-            self.conn = mariadb.connect(
+            self.conn = pymysql.connect(
                 host=self.host,
                 port=self.port,
                 user=self.user,
@@ -32,7 +32,7 @@ class Conector:
             # Imprimir el estado de la conexion exitosa
             print("Conexion exitosa")
 
-        except mariadb.Error as err:
+        except pymysql.Error as err:
             print(err)
             self.conn = None
             self.cursor = None
@@ -67,7 +67,7 @@ class Conector:
             # Retornar los datos
             return datos
 
-        except mariadb.mariadb.Error as err:
+        except pymysql.Error as err:
             print(err)
 
     # Metodo para ejecutar querys de lectura, escritura y modificacion de datos
@@ -93,6 +93,6 @@ class Conector:
             # Cerras la conexion
             self.cerrar_conexion()
 
-        except mariadb.Error as err:
+        except pymysql.Error as err:
             print(err)
             self.cerrar_conexion()
