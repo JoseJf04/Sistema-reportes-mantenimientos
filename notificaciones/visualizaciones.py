@@ -76,7 +76,7 @@ class VisualizacionesNotif:
         indice_notificacion = panel.header.value
         self.conn.ejecutar_sql(ACTUALIZAR_ESTADO_MANTENIMIENTO, ("Completado", indice_notificacion))
         print(f"Se completo el mantenimiento: {indice_notificacion}")
-        self.mostrar_notificaciones_mantenimientos(self.filtrar_mantenimientos)
+        self.mostrar_notificaciones_mantenimientos(self.filtrar_mantenimientos())
 
     def filtrar_mantenimientos(self, fecha_desde=None):
         sql_filtrado_mantenimiento = OBTENER_MANTENIMIENTOS + """ WHERE m.fecha_programada = %s
