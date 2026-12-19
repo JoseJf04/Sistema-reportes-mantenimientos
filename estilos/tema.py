@@ -11,7 +11,6 @@ DANGER = "#EF4444"
 WARNING = "#F59E0B"
 TEXT = "#1F2937"
 MUTED = "#6B7280"
-DISABLED = "#E5E7EB"
 DISABLED_TEXT = "#9CA3AF"
 BORDER = "#E2E8F0"
 
@@ -49,7 +48,7 @@ def estilo_boton_secundario():
     """Estilo para botones de accion secundaria."""
     return {
         "bgcolor": MUTED,
-        "color": SURFACE,
+        "color": DISABLED_TEXT,
         "style": ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=BORDER_RADIUS_SMALL)),
     }
 
@@ -79,13 +78,4 @@ def estilo_tarjeta():
     return {
         "bgcolor": SURFACE,
         "border_radius": BORDER_RADIUS_LARGE,
-    }
-
-
-def estilo_boton_deshabilitado():
-    """Estilo para botones deshabilitados."""
-    return {
-        "bgcolor": DISABLED,
-        "color": DISABLED_TEXT,
-        "style": ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=BORDER_RADIUS_SMALL)),
     }
