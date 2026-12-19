@@ -10,6 +10,18 @@
 CREATE DATABASE IF NOT EXISTS `db_sistema_reportes_mantenimientos` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish2_ci */;
 USE `db_sistema_reportes_mantenimientos`;
 
+CREATE TABLE IF NOT EXISTS `usuarios` (
+  `cedula` int(11) NOT NULL,
+  `nombres` varchar(100) NOT NULL DEFAULT '',
+  `nombre_usuario` varchar(100) NOT NULL DEFAULT '',
+  `clave` varchar(100) NOT NULL DEFAULT '',
+  `tipo_usuario` varchar(50) NOT NULL DEFAULT '',
+  PRIMARY KEY (`cedula`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish2_ci;
+
+INSERT INTO `usuarios` (`cedula`, `nombres`, `nombre_usuario`, `clave`, `tipo_usuario`) VALUES
+	(12345678, 'Admin', 'user_admin', 'admin123', 'Administrador');
+
 CREATE TABLE IF NOT EXISTS `departamentos` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `descripcion` varchar(150) DEFAULT NULL,
@@ -64,18 +76,6 @@ CREATE TABLE IF NOT EXISTS `mantenimientos_equipos` (
   CONSTRAINT `FK_mantenimientos_equipos_usuarios` FOREIGN KEY (`ci_usuario`) REFERENCES `usuarios` (`cedula`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish2_ci;
 
-
-CREATE TABLE IF NOT EXISTS `usuarios` (
-  `cedula` int(11) NOT NULL,
-  `nombres` varchar(100) NOT NULL DEFAULT '',
-  `nombre_usuario` varchar(100) NOT NULL DEFAULT '',
-  `clave` varchar(100) NOT NULL DEFAULT '',
-  `tipo_usuario` varchar(50) NOT NULL DEFAULT '',
-  PRIMARY KEY (`cedula`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish2_ci;
-
-INSERT INTO `usuarios` (`cedula`, `nombres`, `nombre_usuario`, `clave`, `tipo_usuario`) VALUES
-	(12345678, 'Admin', 'user_admin', 'admin123', 'Administrador');
 
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
