@@ -110,7 +110,7 @@ class GestionDepartamentos:
     # Definicion de metodos para bloquear botones de registro.
     def bloquear_registro(self):
         self.boton_registrar.disabled = True
-        self.boton_registrar.bgcolor = tema.DISABLED
+        self.boton_registrar.bgcolor = tema.MUTED
         self.boton_registrar.color = tema.DISABLED_TEXT
 
     # Definicion de metodos para desbloquear botones de registro.
@@ -122,7 +122,7 @@ class GestionDepartamentos:
     # Definicion de metodos para bloquear botones de actualizacion.
     def bloquear_actualizacion(self):
         self.boton_actualizar.disabled = True
-        self.boton_actualizar.bgcolor = tema.DISABLED
+        self.boton_actualizar.bgcolor = tema.MUTED
         self.boton_actualizar.color = tema.DISABLED_TEXT
 
     # Definicion de metodos para desbloquear botones de actualizacion.
