@@ -10,477 +10,460 @@ from formularios.gestion_equipos import GestionEquipos
 from formularios.gestion_incidencias import GestionIncidencias
 from formularios.gestion_mantenimientos import GestionMantenimientos
 from notificaciones.visualizaciones import VisualizacionesNotif
+import estilos.tema as tema
 
+"""Definicion de la funcion principal que configura la pagina y los elementos de la aplicacion."""
 def main(page: ft.Page):
-    """Configuración de la página principal."""
-    
-    # Establecer el título de la página
+
+    # Configuracion de la pagina principal.
     page.title = "Sistema de Reportes y Notificaciones"
-
-    page.window.always_on_top = True
-    page.bgcolor = "TRANSPARENT"
-
-    page.decoration = ft.BoxDecoration(
-        image=ft.DecorationImage(
-            src="img_2.jpg",
-            fit=ft.ImageFit.COVER,
-        )
-    )
-
-    # Alinear los elementos de la pagina al centro
+    page.bgcolor = tema.BACKGROUND
+    page.theme_mode = ft.ThemeMode.LIGHT
+    page.padding = 0
+    page.spacing = 0
     page.vertical_alignment = ft.MainAxisAlignment.CENTER
 
-    # funcion para mostrar mensajes en panatalla
+    rail_estado = {"colapsado": False}
+
+    # Definicion de la funcion para mostrar mensajes en la barra de notificaciones.
     def mostrar_mensajes(mensaje, color):
-        barra_mensajes.content = ft.Text(value=mensaje, color="#FFFFFF", size=16)
+        barra_mensajes.content = ft.Text(value=mensaje, color=tema.BACKGROUND, size=16)
         barra_mensajes.bgcolor = color
-        barra_mensajes.action_color = "#FFFFFF"
+        barra_mensajes.action_color = tema.PRIMARY
         barra_mensajes.open = True
         page.update()
 
-
-    """Instancia del conector de base de datos"""
+    # Inicializacion de los objetos de conexion a la base de datos y del usuario del sistema.
     conector = Conector()
-
-
-    """Instancia del Usuario"""
     usuario_sistema = Usuario()
 
+    # Inicializacion de los objetos de gestion y visualizacion de la aplicacion.
+    vizualizacion_notificaciones = VisualizacionesNotif(page, mostrar_mensajes, conector) # Notificaciones
+    gestion_dep = GestionDepartamentos(page, mostrar_mensajes, conector) # Departamentos
+    gestion_usuarios = GestionUsuarios(page, mostrar_mensajes, conector) # Usuarios
+    gestion_equipos = GestionEquipos(page, mostrar_mensajes, conector) # Equipos
+    gestion_incidencias = GestionIncidencias(page, usuario_sistema, mostrar_mensajes, conector) # Incidencias
+    gestion_mantenimientos = GestionMantenimientos(page, usuario_sistema, mostrar_mensajes, conector) # Mantenimientos
 
-    """Instancia del modulo de notificaciones"""
-    
-    vizualizacion_notificaciones = VisualizacionesNotif(page, mostrar_mensajes, conector)
-
-
-    """Intancia de los formularios"""
-
-    gestion_dep = GestionDepartamentos(page, mostrar_mensajes, conector)
-
-    gestion_usuarios = GestionUsuarios(page, mostrar_mensajes, conector)
-
-    gestion_equipos = GestionEquipos(page, mostrar_mensajes, conector)
-
-    gestion_incidencias = GestionIncidencias(page, usuario_sistema, mostrar_mensajes, conector)
-
-    gestion_mantenimientos = GestionMantenimientos(page, usuario_sistema, mostrar_mensajes, conector)
-
-
-    """Funciones de manejo de elementos a mostrar en pantalla"""
-
-    # Ordenar la columna de elementos del sistema
+    # Definicion de la funcion para ordenar la disposicion de los elementos en la interfaz del sistema.
     def ordenar_dispocision_sistema(lista_elementos=[]):
-        columna_elementos.controls=lista_elementos
+        columna_elementos.controls = lista_elementos
 
-    # configurar la fila la superior de formularios con contenido para mostrar
+    # Definicion de la funcion para configurar el contenido de la fila superior de formularios.
     def configurar_filasuperior(contenido):
-        fila_superior_formularios.controls=[
-            contenido
-        ]
-    
-    # vaciar la columna de elementos
+        fila_superior_formularios.controls = [contenido]
+
+    # Definicion de la funcion para limpiar los elementos de la columna principal.
     def limpiar_columna_elementos():
         columna_elementos.controls.clear()
 
-    # vaciar la fila superior de formularios
+    # Definicion de la funcion para limpiar los elementos de la fila superior de formularios.
     def limpiar_fila_superior_formularios():
         fila_superior_formularios.controls.clear()
 
-    # Mostrar las notificaciones actuales al moverse a la pantalla de notificaciones
+    # Definicion de la funcion para mostrar las notificaciones de mantenimiento.
     def mostrar_notificaciones():
         limpiar_fila_superior_formularios()
         configurar_filasuperior(vizualizacion_notificaciones.content)
-
-        # Obtener los mantenimientos correspondientes a la fecha actual
         mantenimientos_fecha_actual = vizualizacion_notificaciones.filtrar_mantenimientos()
-        
-        # Mostrar las notificaciones de los mantenimientos pendientes para la fecha actual
         vizualizacion_notificaciones.mostrar_notificaciones_mantenimientos(mantenimientos_fecha_actual)
-
         page.update()
 
-    # Mostrar el formulario de gestion de departamentos
+    # Definicion de la funcion para mostrar la gestion de departamentos.
     def mostrar_gestion_departamentos():
         limpiar_fila_superior_formularios()
         configurar_filasuperior(gestion_dep.content)
-
-        # Mostrar los departamentos registrados al desplegar el formulario de gestion de departamentos
         gestion_dep.mostrar_dep_registrados()
-
         page.update()
-    
-    # Mostrar el formulario de gestion de usuarios
+
+    # Definicion de la funcion para mostrar la gestion de usuarios.
     def mostrar_gestion_usuarios():
         limpiar_fila_superior_formularios()
         configurar_filasuperior(gestion_usuarios.content)
         page.update()
-    
-    # Mostrar el formulario de gestion de equipos informaticos
+
+    # Definicion de la funcion para mostrar la gestion de equipos.
     def mostrar_gestion_equipos():
         limpiar_fila_superior_formularios()
         configurar_filasuperior(gestion_equipos.content)
-        
         gestion_equipos.vaciar_inputs_filtrado()
-        
         gestion_equipos.obtener_departamentos_db()
-
         equipos_registrados = gestion_equipos.obtener_equipos_registrados()
         gestion_equipos.mostrar_equipos_registrados(equipos_registrados)
-
         page.update()
 
-    # Mostrar formulario de incidencias
+    # Definicion de la funcion para mostrar la gestion de incidencias.
     def mostrar_gestion_incidencias():
         limpiar_fila_superior_formularios()
         configurar_filasuperior(gestion_incidencias.content)
-        
         gestion_incidencias.vaciar_inputs_filtrado()
-
         gestion_incidencias.obtener_departamentos_db()
-        
         incidencias_registradas = gestion_incidencias.obtener_incidencias()
-        
         gestion_incidencias.mostrar_incidencias_registradas(incidencias_registradas)
-        
         page.update()
-    
-    # Mostrar formulario de mantenimientos
+
+    # Definicion de la funcion para mostrar la gestion de mantenimientos.
     def mostrar_gestion_mantenimientos():
         limpiar_fila_superior_formularios()
         configurar_filasuperior(gestion_mantenimientos.content)
-        
         gestion_mantenimientos.vaciar_datos_filtrado()
-
         gestion_mantenimientos.obtener_departamentos_db()
-        
         mantenimientos_registrados = gestion_mantenimientos.obtener_mantenimientos()
-        
         gestion_mantenimientos.mostrar_mantenimientos(mantenimientos_registrados)
-        
         page.update()
-    
-    # Funcion para navegar en el sistema como usuario administrador
+
+    # Definicion de la funcion para navegar entre las opciones del menu lateral para el usuario administrador.
     def navegar_opciones_administrador(e):
         indice_seleccionado = e.control.selected_index
-
         if indice_seleccionado == 0:
             mostrar_notificaciones()
-
         elif indice_seleccionado == 1:
             mostrar_gestion_departamentos()
-
         elif indice_seleccionado == 2:
             mostrar_gestion_usuarios()
-
         elif indice_seleccionado == 3:
             mostrar_gestion_equipos()
-        
         elif indice_seleccionado == 4:
             mostrar_gestion_incidencias()
-        
         elif indice_seleccionado == 5:
             mostrar_gestion_mantenimientos()
-        
         elif indice_seleccionado == 6:
             cerrar_sesion()
 
-    # Funcion para navegar en el sistema como usuario estandar
+    # Definicion de la funcion para navegar entre las opciones del menu lateral para el usuario estandar.
     def navegar_opciones_estandar(e):
         indice_seleccionado = e.control.selected_index
-
         if indice_seleccionado == 0:
             mostrar_notificaciones()
-
         elif indice_seleccionado == 1:
             mostrar_gestion_equipos()
-        
         elif indice_seleccionado == 2:
             mostrar_gestion_incidencias()
-
         elif indice_seleccionado == 3:
             mostrar_gestion_mantenimientos()
-
         elif indice_seleccionado == 4:
             cerrar_sesion()
 
-    """Funcion para manejar eventos del login"""
-    
-    # Funcion para verificar si el campo cedula del login esta vacio
+    # Definicion de la funcion para verificar si se ha ingresado la cedula de identidad.
     def verificar_ci_ingresada():
-        if text_ci_acceso.value:
-            return True
-        else:
-            return False
-    
-    # Metodo para verificar si el campo clave del login esta vacio
-    def verificar_clave_ingresada():
-        if text_clave_acceso.value:
-            return True
-        else:
-            return False
+        return bool(text_ci_acceso.value)
 
-    # Obtener la cedula ingresada por el usuario
-    def obteter_ci():
+    # Definicion de la funcion para verificar si se ha ingresado la clave de acceso.
+    def verificar_clave_ingresada():
+        return bool(text_clave_acceso.value)
+
+    # Definicion de la funcion para obtener la cedula de identidad ingresada.
+    def obtener_ci():
         return int(text_ci_acceso.value)
 
-    # Obtener la clave ingresada por el usuario
+    # Definicion de la funcion para obtener la clave de acceso ingresada.
     def obtener_clave():
         return str(text_clave_acceso.value)
-    
-    # Vaciar y limpiar el campo de texto de cedula en el login
+
+    # Definicion de la funcion para vaciar el campo de cedula de identidad.
     def vaciar_campo_ci():
         text_ci_acceso.value = ""
-    
-    # Vaciar y limpiar el campo de texto de clave en el login
+
+    # Definicion de la funcion para vaciar el campo de clave de acceso.
     def vaciar_campo_clave():
         text_clave_acceso.value = ""
 
-    # Limpiar la interfaz de usuario de sus elementos
+    # Definicion de la funcion para limpiar la interfaz de usuario.
     def limpiar_interfaz_usuario():
         limpiar_fila_superior_formularios()
         limpiar_columna_elementos()
 
-    # Establecer el fondo del sitema en color blanco al iniciar sesion
+    # Definicion de la funcion para establecer el fondo blanco en la interfaz de usuario.
     def establecer_fondo_blanco():
-        page.bgcolor = "#FFFFFF"
+        page.bgcolor = tema.BACKGROUND
 
-    # Mostrar la imagen de la empresa como fondo del sistema
+    # Definicion de la funcion para establecer la imagen de fondo en la interfaz de usuario.
     def establecer_imagen_fondo():
-        page.bgcolor = "TRANSPARENT"
-    
-    # Establecer las opciones del usuario administrador en la barra de navegacion
+        page.bgcolor = tema.BACKGROUND
+
+    # Definicion de la funcion para iniciar sesion en el sistema.
+    def iniciar_sesion(e):
+        if not verificar_ci_ingresada() or not verificar_clave_ingresada():
+            mostrar_mensajes("Debe ingresar cada una de las credenciales solicitadas", tema.DANGER)
+            return
+        ci_ingresada = obtener_ci()
+        clave_ingresada = obtener_clave()
+        usuario = conector.ejecutar_sql(SELECCIONAR_USUARIO, (ci_ingresada,))
+        if len(usuario) > 0:
+            credenciales_usuario = conector.ejecutar_sql(SELEC_CREDENCIALES_USUARIO, (ci_ingresada,))
+            ci, nombre_usuario, clave, tipo_usuario = credenciales_usuario[0]
+            if clave_ingresada == clave:
+                if tipo_usuario == "Administrador":
+                    dar_acceso_adminsitrador()
+                elif tipo_usuario == "Estandar":
+                    dar_acceso_estandar()
+                usuario_sistema.establecer_credenciales(ci, nombre_usuario, tipo_usuario)
+                vaciar_campo_ci()
+                vaciar_campo_clave()
+                configurar_appbar_usuario(nombre_usuario, tipo_usuario)
+                mostrar_mensajes("Bienvenido al Sistema", tema.ACCENT)
+            else:
+                mostrar_mensajes("Clave Incorrecta", tema.DANGER)
+        else:
+            mostrar_mensajes("Usuario No Registrado", tema.DANGER)
+
+    # Definicion de la funcion para cerrar sesion en el sistema.
+    def cerrar_sesion():
+        limpiar_interfaz_usuario()
+        rail.selected_index = None
+        rail.on_change = None
+        rail.destinations = []
+        page.appbar = None
+        texto_usuario_appbar.value = ""
+        rail_estado["colapsado"] = False
+        rail.extended = True
+        btn_menu.icon = "ARROW_BACK"
+        btn_menu.tooltip = "Ocultar menu"
+        configurar_filasuperior(container_login)
+        ordenar_dispocision_sistema([fila_superior_formularios])
+        if usuario_sistema.tipo_usuario == "Adminsitrador":
+            gestion_usuarios.limpiar_datos_cerrar_sesion()
+            gestion_dep.limpiar_datos_cerrar_sesion()
+        gestion_equipos.limpiar_datos_cerrar_sesion()
+        gestion_incidencias.limpiar_datos_cerrar_sesion()
+        gestion_mantenimientos.limpiar_datos_cerrar_session()
+        establecer_imagen_fondo()
+        usuario_sistema.limpiar_credenciales()
+        page.update()
+
+    # Definicion de la funcion para alternar el estado del menu lateral.
+    def alternar_rail(e):
+        rail_estado["colapsado"] = not rail_estado["colapsado"]
+        if rail_estado["colapsado"]:
+            rail.extended = False
+            btn_menu.icon = "MENU"
+            btn_menu.tooltip = "Mostrar menu"
+        else:
+            rail.extended = True
+            btn_menu.icon = "ARROW_BACK"
+            btn_menu.tooltip = "Ocultar menu"
+        page.update()
+
+    # Definicion del texto que muestra el nombre y tipo de usuario en la barra superior de la aplicacion.
+    texto_usuario_appbar = ft.Text(value="", color=tema.TEXT, size=tema.BODY, weight=tema.FONT_WEIGHT_BOLD)
+
+    # Definicion del boton que alterna el estado del menu lateral.
+    btn_menu = ft.IconButton(
+        icon="MENU",
+        icon_color=tema.MUTED,
+        tooltip="Menu",
+        on_click=alternar_rail,
+    )
+
+    # Definicion de la barra superior de la aplicacion.
+    appbar = ft.AppBar(
+        leading=btn_menu,
+        leading_width=40,
+        title=ft.Text(
+            value="Sistema de Reportes y Notificaciones",
+            size=tema.H1,
+            weight=tema.FONT_WEIGHT_BOLD,
+            color=tema.TEXT,
+        ),
+        center_title=False,
+        bgcolor=tema.SURFACE,
+        actions=[
+            texto_usuario_appbar,
+            ft.Container(width=12),
+            ft.IconButton(icon="ACCOUNT_CIRCLE", icon_color=tema.MUTED, tooltip="Perfil"),
+        ],
+    )
+
+    # Definicion de la funcion para configurar el nombre y tipo de usuario en la barra superior de la aplicacion.
+    def configurar_appbar_usuario(nombre, tipo):
+        texto_usuario_appbar.value = f"{nombre} - {tipo}"
+        page.appbar = appbar
+        page.update()
+
+    # Definicion de los destinos del menu lateral para cada opcion disponible en la aplicacion.
+    destino_vizualizacion_notificaciones = ft.NavigationRailDestination(
+        icon="CIRCLE_NOTIFICATIONS_ROUNDED",
+        selected_icon="CIRCLE_NOTIFICATIONS_ROUNDED",
+        label="Notificaciones",
+    )
+    destino_gestion_departamentos = ft.NavigationRailDestination(
+        icon="HOME_WORK_ROUNDED",
+        selected_icon="HOME_WORK_ROUNDED",
+        label="Departamentos",
+    )
+    destino_gestion_usuarios = ft.NavigationRailDestination(
+        icon="PERSON",
+        selected_icon="PERSON",
+        label="Usuarios",
+    )
+    destino_gestion_equipos = ft.NavigationRailDestination(
+        icon="COMPUTER",
+        selected_icon="COMPUTER",
+        label="Equipos",
+    )
+    destino_gestion_incidencias = ft.NavigationRailDestination(
+        icon="WARNING_ROUNDED",
+        selected_icon="WARNING_ROUNDED",
+        label="Incidencias",
+    )
+    destino_gestion_mantenimientos = ft.NavigationRailDestination(
+        icon="BUILD_ROUNDED",
+        selected_icon="BUILD_ROUNDED",
+        label="Mantenimientos",
+    )
+    destino_cerrar_sesion = ft.NavigationRailDestination(
+        icon="EXIT_TO_APP",
+        selected_icon="EXIT_TO_APP",
+        label="Salir",
+    )
+
+    # Definicion de la funcion para establecer las opciones del menu lateral para el usuario administrador.
     def establecer_opciones_administrador():
-        # Añadir a la barra de navegacion solo las opciones del administrador
-        barra_navegacion.destinations=[
+        rail.destinations = [
             destino_vizualizacion_notificaciones,
             destino_gestion_departamentos,
             destino_gestion_usuarios,
             destino_gestion_equipos,
             destino_gestion_incidencias,
             destino_gestion_mantenimientos,
-            destino_cerrar_sesion
+            destino_cerrar_sesion,
         ]
+        rail.on_change = navegar_opciones_administrador
 
-    # Establecer las opciones del usuario estandar en la barra de navegacion
+    # Definicion de la funcion para establecer las opciones del menu lateral para el usuario estandar.
     def establecer_opciones_estandar():
-        # Añadir a la barra de navegacion solo las opciones del usuario estandar
-        barra_navegacion.destinations=[
+        rail.destinations = [
             destino_vizualizacion_notificaciones,
             destino_gestion_equipos,
             destino_gestion_incidencias,
             destino_gestion_mantenimientos,
-            destino_cerrar_sesion
+            destino_cerrar_sesion,
         ]
+        rail.on_change = navegar_opciones_estandar
 
-    # Dar acceso a las pantallas y formularios del usuario administrador
+    # Definicion de la funcion para dar acceso al usuario administrador.
     def dar_acceso_adminsitrador():
         limpiar_interfaz_usuario()
-
-        # Establecer las opciones del usuario administrador
         establecer_opciones_administrador()
-
-        barra_navegacion.on_change = navegar_opciones_administrador
-
-        page.navigation_bar = barra_navegacion
-
-        # Añadir la pantalla de notificaciones a la fila la superior de formularios
         configurar_filasuperior(vizualizacion_notificaciones.content)
-
-        # Añadir a la columna de elementos las secciones del sistema de manera vertical
         ordenar_dispocision_sistema([fila_superior_formularios])
-
         establecer_fondo_blanco()
-
         page.update()
 
-    # Dar acceso a las pantallas y formularios del usuario estandar
+    # Definicion de la funcion para dar acceso al usuario estandar.
     def dar_acceso_estandar():
         limpiar_interfaz_usuario()
-
-        # Establecer las opciones del usuario estandar
         establecer_opciones_estandar()
-
-        barra_navegacion.on_change = navegar_opciones_estandar
-
-        page.navigation_bar = barra_navegacion
-        
-        # Añadir la pantalla de notificaciones a la fila la superior de formularios
         configurar_filasuperior(vizualizacion_notificaciones.content)
-
-        # Añadir a la columna de elementos las secciones del sistema de manera vertical
         ordenar_dispocision_sistema([fila_superior_formularios])
-
         establecer_fondo_blanco()
-
         page.update()
 
-    # Iniciar sesion
-    def iniciar_sesion(e):
-        if not verificar_ci_ingresada() or not verificar_clave_ingresada():
-            mostrar_mensajes("Debe ingresar cada una de las credenciales solicitadas", "#212f3d")
-        else:
-            ci_ingresada = obteter_ci()
-            clave_ingresada = obtener_clave()
-            usuario = conector.ejecutar_sql(SELECCIONAR_USUARIO, (ci_ingresada,))
-
-            if len (usuario) > 0:
-                credenciales_usuario = conector.ejecutar_sql(SELEC_CREDENCIALES_USUARIO, (ci_ingresada,))
-                ci, nombre_usuario, clave, tipo_usuario = credenciales_usuario[0]
-                
-                if clave_ingresada == clave:
-                    if tipo_usuario == "Administrador":
-                        dar_acceso_adminsitrador()
-                    elif tipo_usuario == "Estandar":
-                        dar_acceso_estandar()
-                    
-                    usuario_sistema.establecer_credenciales(ci, nombre_usuario, tipo_usuario)
-                    
-                    vaciar_campo_ci()
-                    vaciar_campo_clave()
-                    mostrar_mensajes("Bienvenido al Sistema", "#138d75")
-                else:
-                    mostrar_mensajes("Clave Incorrecta", "#C70039")
-            else:
-                mostrar_mensajes("Usuario No Registrado", "#C70039")
-
-    # Cerrar sesion
-    def cerrar_sesion():
-        limpiar_interfaz_usuario()
-
-        barra_navegacion.selected_index = None
-
-        barra_navegacion.on_change = None
-
-        barra_navegacion.destinations = []
-
-        page.navigation_bar = None        
-
-        # Añadir a la fila superior de formularios el login
-        configurar_filasuperior(container_login)
-
-        # Reordenar la columna de elementos solo con el login
-        ordenar_dispocision_sistema([fila_superior_formularios])
-
-        # vaciar los inputs de cada uno de los formularios del sistema
-        if usuario_sistema.tipo_usuario == "Adminsitrador":
-            gestion_usuarios.limpiar_datos_cerrar_sesion() 
-            gestion_dep.limpiar_datos_cerrar_sesion()
-            
-        gestion_equipos.limpiar_datos_cerrar_sesion()        
-        gestion_incidencias.limpiar_datos_cerrar_sesion()
-        gestion_mantenimientos.limpiar_datos_cerrar_session()      
-        
-        # Establecer la imagen de la empresa como fondo para el login
-        establecer_imagen_fondo()
-        
-        # limpiar las credenciales del objeto usuario
-        usuario_sistema.limpiar_credenciales()
-        
-        page.update()
-
-
-    """Creacion y configuracion de los elementos del login"""
-
-    # Crear un texto de descripción del login de la aplicación
+    # Definicion del texto de descripcion del sistema en la interfaz de login.
     text_descripcion_login = ft.Text(
-        value="SISTEMA DE REPORTES Y NOTIFICACIONES", 
-        color="White",
-        size=24,
+        value="Iniciar Sesion En El Sistema",
+        color=tema.TEXT,
+        size=tema.H1,
         font_family="Sans-Serif",
-        weight=ft.FontWeight.BOLD
+        weight=tema.FONT_WEIGHT_BOLD,
     )
 
-    # Imagen banner del login
-    img_login = ft.Image(src="logo.png", width=400, border_radius=10)
+    # Definicion de la imagen de login.
+    img_login = ft.Image(src="logo.png", width=220, border_radius=10)
 
-    # Crear campos de texto para los datos de inicio de sesion 
-    text_ci_acceso = ft.TextField(label="Cedula:", width=400,
-                                  bgcolor="#FFFFFF", border_color="#FFFFFF", 
-                                  border_width=15, border_radius=10, 
-                                  input_filter=ft.NumbersOnlyInputFilter())
-    
-    text_clave_acceso = ft.TextField(label="Contraseña:", width=400, 
-                              bgcolor="#FFFFFF", border_color="#FFFFFF", 
-                              border_width=15, border_radius=10,
-                              password=True)
-    
-    # Crear un botón para iniciar sesión
+    # Definicion del campo de texto para ingresar la cedula de identidad.
+    text_ci_acceso = ft.TextField(
+        label="Cedula:",
+        width=320,
+        input_filter=ft.NumbersOnlyInputFilter(),
+        **tema.estilo_textfield(),
+    )
+
+    # Definicion del campo de texto para ingresar la clave de acceso.
+    text_clave_acceso = ft.TextField(
+        label="Contraseña:",
+        width=320,
+        password=True,
+        **tema.estilo_textfield(),
+    )
+
+    # Definicion del boton para iniciar sesion en el sistema.
     boton_inicio_sesion = ft.ElevatedButton(
         on_click=iniciar_sesion,
-        text="INICIAR SESION", 
-        color="#00008B", 
-        width=200, 
-        height=50
+        text="INICIAR SESION",
+        width=200,
+        height=45,
+        **tema.estilo_boton_primario(),
     )
 
-    # Crear una columna para organizar los elementos de inicio de sesión
+    # Definicion de la columna que contiene los elementos del formulario de login.
     columna_datos_login = ft.Column(
-        controls=[text_descripcion_login, img_login, text_ci_acceso, text_clave_acceso, 
-                  boton_inicio_sesion]
+        controls=[text_descripcion_login, img_login, text_ci_acceso, text_clave_acceso, boton_inicio_sesion]
     )
     columna_datos_login.horizontal_alignment = "Center"
     columna_datos_login.alignment = "Center"
     columna_datos_login.spacing = 20
 
-    # Crear un contenedor para el login
+    # Definicion del contenedor que contiene la columna de elementos del formulario de login.
     container_login = ft.Container(
-        bgcolor="#00008B",
-        border_radius= 25,
-        height=400,
-        width=600,
-        content=columna_datos_login
+        **tema.estilo_tarjeta(),
+        width=520,
+        padding=tema.SPACING_LARGE,
+        alignment=ft.alignment.center,
+        content=columna_datos_login,
+        shadow=ft.BoxShadow(spread_radius=0, blur_radius=14, color="#B9C2CF"),
     )
 
+    # Definicion de la fila superior que contiene el contenedor del formulario de login.
+    fila_superior_formularios = ft.Row(controls=[container_login], alignment="Center")
 
-    """Creacion de los botones de navegacion de la pagina"""
-
-    #Boton para desplegar el formulario de gestion de activos
-
-    destino_vizualizacion_notificaciones = ft.NavigationBarDestination(icon="CIRCLE_NOTIFICATIONS_ROUNDED", 
-                                                                       label="NOTIFICACIONES")
-    
-    destino_gestion_departamentos = ft.NavigationBarDestination(icon="HOME_WORK_ROUNDED", 
-                                                                label="DEPARTAMENTOS")
-    
-    destino_gestion_usuarios = ft.NavigationBarDestination(icon="PERSON", label="USUARIOS")
-    
-    destino_gestion_equipos = ft.NavigationBarDestination(icon="COMPUTER", label="EQUIPOS")
-    
-    destino_gestion_incidencias= ft.NavigationBarDestination(icon="WARNING_ROUNDED", label="INCIDENCIAS")
-
-    destino_gestion_mantenimientos = ft.NavigationBarDestination(icon="BUILD_ROUNDED", label="MANTENIMIENTOS")
-
-    destino_cerrar_sesion = ft.NavigationBarDestination(icon="EXIT_TO_APP", label="SALIR")
-
-
-    """Creacion y configuracion de la barra para mostrar mensajes"""
-    
-    # Creacion de la barra de mensajes y notificaciones
-    barra_mensajes = ft.SnackBar(content=ft.Text(value=""), action="Alright!")
-    # Sobreponer la barra de mavegacion por sobre todos los elementos
+    # Definicion de la barra de mensajes.
+    barra_mensajes = ft.SnackBar(content=ft.Text(value=""), action="Aceptar")
     page.overlay.append(barra_mensajes)
-    # Añadir la barra de notificaciones a page
     page.snack_bar = barra_mensajes
 
-
-    """Creacion y configuracion de elementos de organizacion de la pagina"""
-
-    # Crear una fila superior para formularios
-    fila_superior_formularios = ft.Row(controls=[container_login], expand=True)
-    fila_superior_formularios.alignment = "Center"
-    
-    # Barra de navegacion
-    barra_navegacion = ft.NavigationBar(
+    # Definicion del menu lateral de navegacion.
+    rail = ft.NavigationRail(
+        selected_index=None,
+        on_change=None,
         destinations=[],
-        on_change = None,
-        bgcolor= "#FFFFFF",
-        indicator_color= "#3030EC"
+        bgcolor=tema.SURFACE,
+        indicator_color=tema.PRIMARY,
+        extended=True,
+        min_width=72,
+        min_extended_width=200,
     )
 
-    # Columna para colocar la fila superior de formularios y la barra de navegacion
-    columna_elementos = ft.Column(controls=[fila_superior_formularios], expand= True)
+    # Definicion de la funcion para ajustar la visibilidad del menu lateral al cambiar el tamaño de la ventana.
+    def on_resized(e):
+        try:
+            ancho = page.width
+        except Exception:
+            ancho = None
+        if ancho is None:
+            ancho = getattr(e, "width", None)
+        rail.visible = ancho is None or ancho >= 640
+        page.update()
 
-    # Añadir la fila del contenedor de login a la página
-    page.add(columna_elementos)
+    page.on_resized = on_resized
 
-# Ejecutar la aplicación
+    # Definicion de la columna que contiene los elementos principales de la aplicacion.
+    columna_elementos = ft.Column(controls=[fila_superior_formularios], expand=True)
+    columna_elementos.alignment = ft.MainAxisAlignment.CENTER
+    columna_elementos.horizontal_alignment = ft.CrossAxisAlignment.CENTER
+
+    # Definicion del contenedor principal que contiene la fila de menu lateral y la columna de elementos principales.
+    contenido_principal = ft.Container(
+        content=ft.Row(
+            controls=[rail, columna_elementos],
+            expand=True,
+        ),
+        padding=20,
+        expand=True,
+    )
+
+    # Agregar el contenido principal a la pagina.
+    page.add(contenido_principal)
+
+# Ejecutar la aplicacion.
 ft.app(target=main)
